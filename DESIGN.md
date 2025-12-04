@@ -25,12 +25,14 @@ Pin Flights is a flight deal discovery application that proactively alerts users
 ### In Scope
 - User sets home city (hardcoded to Minneapolis initially)
 - Interactive map interface to drop pins on destination cities
-- Background system scans for flights within next 12 months
-- Alerts when flights are below a threshold (starting with fixed $400, configurable later)
+- Background system scans for flights within next 12 months (any dates, fully flexible)
+- Alerts when flights are below a hardcoded threshold ($600 initially)
 - Email notifications for new deals
-- Simple list/card view of current deals
+- Read-only view of current deals (no dismiss/archive - deals auto-expire when price increases)
 
-### Deferred Features
+### Explicitly Out of Scope for MVP
+- User interaction with deals beyond viewing them
+- Dismiss/archive functionality
 - Date range preferences per destination
 - Sophisticated historical price analysis
 - Multi-city trips or complex routing
@@ -38,6 +40,7 @@ Pin Flights is a flight deal discovery application that proactively alerts users
 - Mobile apps
 - Social features or sharing
 - Price tracking graphs/visualizations
+- Configurable price thresholds (hardcoded to start)
 
 ## User Experience Flow
 
@@ -54,19 +57,20 @@ Pin Flights is a flight deal discovery application that proactively alerts users
 5. Background job begins monitoring that destination
 
 ### 3. Discovering Deals
-1. System finds a cheap flight
-2. Deal appears as a "stamp" notification in the app
+1. System finds a cheap flight (below $600 threshold)
+2. Deal appears as a "stamp" in the app sidebar
 3. Email sent with flight details and booking link
 4. Deal shown in sidebar with:
    - Destination city
-   - Price (highlighted if especially good)
+   - Price in large text
    - Date range
-   - Quick "Book" link
-   - Option to dismiss/archive
+   - Airline(s) and stops
+   - Link to external booking site (from flight API)
+5. Deal automatically disappears when price goes above threshold (checked on next scan)
 
 ### 4. Managing Destinations
 - Sidebar shows all pinned destinations
-- Can remove pins (removes monitoring)
+- Can remove pins (removes monitoring and stops future checks)
 - Visual indicator of when each destination was last checked
 - Simple status: "Checking..." or "Last checked 4 hours ago"
 
@@ -96,8 +100,7 @@ Pin Flights is a flight deal discovery application that proactively alerts users
 - Travel dates
 - Airline(s)
 - Number of stops
-- "Book Now" button
-- Small "x" to dismiss
+- Link to booking site (URL provided by flight API)
 
 **Styling:**
 - Designed to look like a passport stamp
@@ -105,11 +108,16 @@ Pin Flights is a flight deal discovery application that proactively alerts users
 - Border that looks stamped/inked
 - Date stamp aesthetic
 
-### Settings (Minimal)
+**Behavior:**
+- Read-only (no user interaction beyond clicking the booking link)
+- Automatically removed when price exceeds $600 threshold on next scan
+- No dismiss or archive functionality
+
+### Settings (Minimal - Future)
 - Email address
 - Home city
-- Price threshold
-- Notification preferences
+- (Price threshold hardcoded to $600 for MVP)
+- (Notification preferences deferred)
 
 ## Map Technology
 
@@ -165,5 +173,29 @@ While MVP is desktop-focused, design should be mobile-aware:
 
 - Keep it simple enough for one developer to build and maintain
 - Focus on reliability over features
-- Optimize for low API costs
+- Optimize for low API costs (staggered flight checks to avoid spikes)
 - Design for eventual multi-user support but don't build it yet
+
+## Flight Data & Scanning Strategy
+
+### Flight API Selection
+- **Status:** TBD - needs cost/feature analysis
+- **Candidates to evaluate:** Skyscanner, Kiwi.com, Amadeus, Google Flights API
+- **Key requirements:** 
+  - Cost-effective for frequent scanning
+  - Supports flexible date searches (next 12 months)
+  - Returns booking links
+
+### Scanning Approach
+- **Strategy:** Staggered checks to manage API costs and avoid overwhelming users
+- **Frequency:** TBD based on API costs, but often enough to catch good deals
+- **Date flexibility:** Search any dates within next 12 months (fully flexible)
+- **Deal lifecycle:** 
+  - Deals appear when price drops below $600
+  - Deals auto-expire when price rises above $600 (checked on next scan)
+  - No manual dismiss/archive for MVP
+
+### Price Threshold
+- **MVP:** Hardcoded at $600 (based on user preference)
+- **Logic:** Absolute price, not relative to route averages
+- **Future:** May make configurable or add route-aware pricing

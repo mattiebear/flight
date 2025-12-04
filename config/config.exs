@@ -7,6 +7,19 @@
 # General application configuration
 import Config
 
+config :flight, :scopes,
+  user: [
+    default: true,
+    module: Flight.Accounts.Scope,
+    assign_key: :current_scope,
+    access_path: [:user, :id],
+    schema_key: :user_id,
+    schema_type: :id,
+    schema_table: :users,
+    test_data_fixture: Flight.AccountsFixtures,
+    test_setup_helper: :register_and_log_in_user
+  ]
+
 config :flight,
   ecto_repos: [Flight.Repo],
   generators: [timestamp_type: :utc_datetime]
