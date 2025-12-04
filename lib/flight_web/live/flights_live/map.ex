@@ -4,9 +4,9 @@ defmodule FlightWeb.FlightsLive.Map do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="flex h-screen overflow-hidden absolute inset-0">
+    <div class="grid grid-cols-[300px_1fr] h-screen overflow-hidden inset-0">
       <!-- Left Sidebar -->
-      <aside class="w-80 bg-amber-50 border-r-4 border-amber-900 flex flex-col shadow-lg">
+      <aside class="bg-amber-50 border-r-4 border-amber-900 flex flex-col shadow-lg">
         <!-- Logo/Brand - Passport Stamp Style -->
         <div class="p-6 border-b-2 border-amber-800">
           <div class="w-32 h-32 mx-auto rounded-full border-4 border-amber-900 flex items-center justify-center bg-amber-100 shadow-inner transform -rotate-3">
@@ -58,9 +58,7 @@ defmodule FlightWeb.FlightsLive.Map do
       
     <!-- Main Content Area (Map will go here) -->
       <main class="flex-1 relative bg-slate-100">
-        <div class="absolute inset-0 flex items-center justify-center text-slate-500">
-          Map will go here
-        </div>
+        <div id="map" phx-hook="FlightMap" class="h-full"></div>
       </main>
     </div>
     """
