@@ -34,12 +34,15 @@ Hooks.FlightMap = {
       zoom: 13,
     });
 
-    // Add OpenStreetMap tile layer
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19,
-    }).addTo(map);
+    // TODO: Proxy to hide API key or something. Not worried about it now
+    L.tileLayer(
+      "https://tile.thunderforest.com/neighbourhood/{z}/{x}/{y}.png?apikey=ceea59263aa147bba4fa272ac52f0be1",
+      {
+        attribution:
+          'Maps &copy; <a href="https://www.thunderforest.com/">Thunderforest</a>, Data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+      },
+    ).addTo(map);
   },
 };
 
