@@ -30,8 +30,13 @@ let Hooks = {};
 Hooks.FlightMap = {
   mounted() {
     let map = L.map("map", {
+      // TODO: Start on user's home town and zoomed out
       center: [44.9778, -93.265],
       zoom: 13,
+    });
+
+    map.on("click", (e) => {
+      console.log(e.latlng);
     });
 
     // TODO: Proxy to hide API key or something. Not worried about it now

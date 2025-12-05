@@ -21,8 +21,15 @@ defmodule FlightWeb.FlightsLive.Map do
     <!-- Controls Section -->
         <div class="flex-1 overflow-y-auto p-6 space-y-4">
           <!-- Add Pin Button -->
-          <button class="w-full btn btn-primary bg-amber-700 hover:bg-amber-800 border-2 border-amber-900 text-amber-50">
-            + Add Destination
+          <button
+            class={"w-full btn btn-primary border-2 text-amber-50 #{if @mode == :pin, do: "bg-amber-900 hover:bg-amber-950 border-amber-950 animate-pulse", else: "bg-amber-700 hover:bg-amber-800 border-amber-900"}"}
+            phx-click="toggle_mode"
+          >
+            <%= if @mode == :pin do %>
+              📍 Click Map to Pin (or click to cancel)
+            <% else %>
+              + Add Destination
+            <% end %>
           </button>
           
     <!-- View Deals Button with Badge -->
@@ -58,7 +65,16 @@ defmodule FlightWeb.FlightsLive.Map do
       
     <!-- Main Content Area (Map will go here) -->
       <main class="flex-1 relative bg-slate-100">
-        <div id="map" phx-hook="FlightMap" class="h-full"></div>
+        <div class={"h-full transition-all #{if @mode == :pin, do: "ring-8 ring-inset ring-amber-500/50 shadow-inner", else: ""}"}>
+          <div
+            id="map"
+            phx-hook="FlightMap"
+            phx-update="ignore"
+            data-pin-mode={@mode == :pin}
+            class="h-full"
+          >
+          </div>
+        </div>
       </main>
     </div>
     """
@@ -66,6 +82,17 @@ defmodule FlightWeb.FlightsLive.Map do
 
   @impl true
   def mount(_params, _session, socket) do
+    socket = socket |> assign(:mode, :idle)
+
     {:ok, socket}
   end
+
+  @impl true
+  def handle_event("toggle_mode", _params, socket) do
+    mode = next_mode(socket.assigns.mode)
+    {:noreply, assign(socket, :mode, mode)}
+  end
+
+  defp next_mode(:idle), do: :pin
+  defp next_mode(:pin), do: :idle
 end
