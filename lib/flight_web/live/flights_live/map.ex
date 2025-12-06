@@ -78,7 +78,10 @@ defmodule FlightWeb.FlightsLive.Map do
       </main>
     </div>
 
-    <Layouts.flash_group flash={@flash} />
+    <!-- Flash messages - positioned absolutely to avoid map interference -->
+    <div class="fixed top-4 right-4 z-[9999]">
+      <Layouts.flash_group flash={@flash} />
+    </div>
     """
   end
 
@@ -97,15 +100,19 @@ defmodule FlightWeb.FlightsLive.Map do
 
   @impl true
   def handle_event("add_pin", %{"lat" => lat, "lng" => lng}, socket) do
-    case Flight.Flights.create_pin(socket.assigns.current_scope.user, %{lat: lat, lng: lng}) do
-      {:ok, _pin} ->
-        {:noreply, put_flash(socket, :info, "Pin added")}
+    socket =
+      case Flight.Flights.create_pin(socket.assigns.current_scope.user, %{lat: lat, lng: lng}) do
+        {:ok, pin} ->
+          socket
+          |> put_flash(:info, "Pin added")
+          |> assign(:pins, [pin | socket.assigns.pins])
 
-      {:error, _changeset} ->
-        {:noreply, put_flash(socket, :error, "Unable to add pin")}
-    end
+        {:error, _changeset} ->
+          put_flash(socket, :error, "Unable to add pin")
+      end
+      |> assign(:mode, :idle)
 
-    {:noreply, assign(socket, :mode, :idle)}
+    {:noreply, socket}
   end
 
   defp next_mode(:idle), do: :pin
