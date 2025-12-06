@@ -36,7 +36,11 @@ Hooks.FlightMap = {
     });
 
     map.on("click", (e) => {
-      console.log(e.latlng);
+      const isPinMode = "pinMode" in this.el.dataset;
+
+      if (isPinMode) {
+        this.pushEvent("add_pin", e.latlng);
+      }
     });
 
     // TODO: Proxy to hide API key or something. Not worried about it now

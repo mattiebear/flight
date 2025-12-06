@@ -77,13 +77,15 @@ defmodule FlightWeb.FlightsLive.Map do
         </div>
       </main>
     </div>
+
+    <Layouts.flash_group flash={@flash} />
     """
   end
 
   @impl true
   def mount(_params, _session, socket) do
-    socket = socket |> assign(:mode, :idle)
-
+    pins = Flight.Flights.list_pins(socket.assigns.current_scope.user)
+    socket = assign(socket, mode: :idle, pins: pins)
     {:ok, socket}
   end
 
@@ -91,6 +93,19 @@ defmodule FlightWeb.FlightsLive.Map do
   def handle_event("toggle_mode", _params, socket) do
     mode = next_mode(socket.assigns.mode)
     {:noreply, assign(socket, :mode, mode)}
+  end
+
+  @impl true
+  def handle_event("add_pin", %{"lat" => lat, "lng" => lng}, socket) do
+    case Flight.Flights.create_pin(socket.assigns.current_scope.user, %{lat: lat, lng: lng}) do
+      {:ok, _pin} ->
+        {:noreply, put_flash(socket, :info, "Pin added")}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Unable to add pin")}
+    end
+
+    {:noreply, assign(socket, :mode, :idle)}
   end
 
   defp next_mode(:idle), do: :pin

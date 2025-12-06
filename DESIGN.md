@@ -199,3 +199,13 @@ While MVP is desktop-focused, design should be mobile-aware:
 - **MVP:** Hardcoded at $600 (based on user preference)
 - **Logic:** Absolute price, not relative to route averages
 - **Future:** May make configurable or add route-aware pricing
+
+## Architecture
+
+### Map Pinning Logic
+
+1. The user enters pin mode. They click on the map and the latitude + longitude are sent in an event to the LiveView process
+2. A `Pin` record is created that includes the latitude and longitude. It may later include more meta data relevant to the user.
+3. When a pin is added we link it to a list of airports within a certain radius. These are joined to a master table.
+4. Whenever we run the update job for a user we build a list of all of the currently requested airports. We then run the set of queries for each airport in the timeframe.
+5. Returned results are stored as a `Flight`. Only a select number of active flights are used at any time. Historical records are kept for analysis.
