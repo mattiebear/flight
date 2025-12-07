@@ -29,13 +29,16 @@ let Hooks = {};
 
 Hooks.FlightMap = {
   mounted() {
-    let map = L.map("map", {
+    this.map = L.map("map", {
       // TODO: Start on user's home town and zoomed out
       center: [44.9778, -93.265],
       zoom: 13,
     });
 
-    map.on("click", (e) => {
+    // Store markers so we can manage them
+    this.markers = {};
+
+    this.map.on("click", (e) => {
       const isPinMode = "pinMode" in this.el.dataset;
 
       if (isPinMode) {
@@ -51,7 +54,45 @@ Hooks.FlightMap = {
           'Maps &copy; <a href="https://www.thunderforest.com/">Thunderforest</a>, Data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
       },
-    ).addTo(map);
+    ).addTo(this.map);
+
+    // Listen for initial pins from server
+    this.handleEvent("load_pins", ({ pins }) => {
+      pins.forEach((pin) => {
+        this.addMarker(pin);
+      });
+    });
+
+    // Listen for new pin added
+    this.handleEvent("pin_added", ({ pin }) => {
+      this.addMarker(pin);
+    });
+
+    // Listen for pin removed
+    this.handleEvent("pin_removed", ({ id }) => {
+      this.removeMarker(id);
+    });
+  },
+
+  addMarker(pin) {
+    if (this.markers[pin.id]) return; // Already exists
+
+    const marker = L.marker([pin.lat, pin.lng]).addTo(this.map);
+
+    // Optional: add popup with location name
+    if (pin.location_name) {
+      marker.bindPopup(pin.location_name);
+    }
+
+    this.markers[pin.id] = marker;
+  },
+
+  removeMarker(id) {
+    const marker = this.markers[id];
+    if (marker) {
+      this.map.removeLayer(marker);
+      delete this.markers[id];
+    }
   },
 };
 

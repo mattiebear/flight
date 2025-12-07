@@ -88,7 +88,12 @@ defmodule FlightWeb.FlightsLive.Map do
   @impl true
   def mount(_params, _session, socket) do
     pins = Flight.Flights.list_pins(socket.assigns.current_scope.user)
-    socket = assign(socket, mode: :idle, pins: pins)
+
+    socket =
+      socket
+      |> assign(mode: :idle, pins: pins)
+      |> push_event("load_pins", %{pins: serialize_pins(pins)})
+
     {:ok, socket}
   end
 
@@ -106,6 +111,7 @@ defmodule FlightWeb.FlightsLive.Map do
           socket
           |> put_flash(:info, "Pin added")
           |> assign(:pins, [pin | socket.assigns.pins])
+          |> push_event("pin_added", %{pin: serialize_pin(pin)})
 
         {:error, _changeset} ->
           put_flash(socket, :error, "Unable to add pin")
@@ -117,4 +123,14 @@ defmodule FlightWeb.FlightsLive.Map do
 
   defp next_mode(:idle), do: :pin
   defp next_mode(:pin), do: :idle
+
+  defp serialize_pins(pins), do: Enum.map(pins, &serialize_pin/1)
+
+  defp serialize_pin(pin) do
+    %{
+      id: pin.id,
+      lat: pin.lat,
+      lng: pin.lng
+    }
+  end
 end
