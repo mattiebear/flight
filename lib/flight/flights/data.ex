@@ -9,7 +9,22 @@ defmodule Flight.Flights.Data do
     |> Stream.map(&String.trim/1)
     |> Stream.reject(&(&1 == ""))
     |> Stream.map(fn line ->
-      [id, name, city, country, iata, icao, lat, lng, alt, tz_offset, dst, ts_db, type, src] =
+      [
+        id,
+        name,
+        _city,
+        _country,
+        iata,
+        icao,
+        lat,
+        lng,
+        _alt,
+        _tz_offset,
+        _dst,
+        _ts_db,
+        _type,
+        _src
+      ] =
         line
         |> String.split(~r/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)
         |> Enum.map(&String.trim(&1, "\""))
